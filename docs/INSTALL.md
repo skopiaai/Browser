@@ -201,6 +201,7 @@ exploring Servo's API. Open the `browser` folder with **File → Open Folder**.
 | `Unable to find libclang` | LLVM isn't installed or `LIBCLANG_PATH` isn't set (Windows step 4). Reopen the terminal after setting it. |
 | `mismatched algorithms` / `does not support this repository's hash algorithm` | Your Git is too old. This repository needs **Git 2.29+**. Update Git. |
 | `linker 'link.exe' not found` (Windows) | The Visual Studio Build Tools are missing (Windows step 2). |
+| `STL1000: Unexpected compiler version, expected Clang …` (Windows) | Your Visual Studio is newer than your LLVM. Either update LLVM (`winget upgrade LLVM.LLVM`) or use the **Visual Studio 2022** Build Tools as in Windows step 2. |
 | `cmake` not found | Install CMake (see the setup steps above), then reopen the terminal. |
 | `path too long` / `filename too long` (Windows) | Clone into a short path like `C:\src\browser`. |
 | `No space left on device` | The build needs about 15 GB free. Run `cargo clean` to delete old builds. |
