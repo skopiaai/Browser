@@ -46,7 +46,7 @@ Every push to GitHub builds the browser automatically. To get a build:
 
 ## Build it yourself
 
-You need [Rust](https://rustup.rs) plus a few platform tools. The first build takes
+You need [Git](https://git-scm.com) 2.29 or newer (this repository uses SHA-256 object IDs), [Rust](https://rustup.rs) plus a few platform tools. The first build takes
 20–60 minutes because Servo is large; after that, rebuilding your changes takes seconds.
 
 ### Windows
