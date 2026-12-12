@@ -1,0 +1,39 @@
+[package]
+name = "skopia-browser"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "A small, beginner-friendly web browser built on the Servo engine (not Chromium)."
+license = "MPL-2.0"
+publish = false
+
+[[bin]]
+name = "skopia-browser"
+path = "src/main.rs"
+
+[dependencies]
+# The web engine. Servo is written in Rust and uses SpiderMonkey (Firefox's JS engine).
+servo = "0.9.0"
+
+# Windowing + GUI toolkit for the toolbar / tabs.
+winit = "0.30.13"
+egui = "0.34.3"
+egui-winit = { version = "0.34.3", default-features = false, features = ["clipboard", "links", "wayland", "x11"] }
+egui_glow = { version = "0.34.3", features = ["winit"] }
+
+# Small helpers.
+dpi = "0.1"
+euclid = "0.22"
+log = "0.4"
+rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs"] }
+url = "2.5"
+http = "1"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+# On Windows, Servo renders through ANGLE (OpenGL ES on top of Direct3D) instead of WGL.
+servo = { version = "0.9.0", features = ["no-wgl"] }
+
+[profile.release]
+debug = false
+lto = "thin"
+codegen-units = 16
