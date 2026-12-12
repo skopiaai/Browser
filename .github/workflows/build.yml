@@ -67,6 +67,12 @@ jobs:
         with:
           name: skopia-browser-windows-x64
           path: dist/
+      # Starts the packaged browser to check it doesn't crash on startup. GitHub's
+      # build machines have no real graphics card, so this is informational only.
+      - name: Launch test
+        continue-on-error: true
+        shell: pwsh
+        run: ./scripts/smoke-test-windows.ps1 -Exe dist\skopia-browser.exe
 
   macos:
     name: macOS (Apple Silicon)
@@ -97,6 +103,10 @@ jobs:
         with:
           name: skopia-browser-macos-arm64
           path: dist/
+      # Starts the browser to check it doesn't crash on startup (informational).
+      - name: Launch test
+        continue-on-error: true
+        run: ./scripts/smoke-test-macos.sh target/release/skopia-browser
 
   linux:
     name: Linux (tests + build)
