@@ -9,17 +9,15 @@ There are two ways to get the browser:
 
 ## Part 1: Just use it (download a ready-made build)
 
-GitHub builds ready-to-run versions of the browser whenever code lands on `main`, and
-whenever someone asks for one by hand (see [Need a fresh build?](#need-a-fresh-build) below).
-The downloads are called **artifacts**.
+GitHub builds the browser automatically every time someone pushes code. The builds are
+called **artifacts**.
 
 ### Step 1: Download the build
 
 1. Open the repository on GitHub: <https://github.com/skopiaai/Browser>
 2. Click the **Actions** tab at the top.
-3. In the list, click the most recent run named **Build** that has a **green tick ✅** and
-   lists **Windows** and **macOS** jobs. (A red ✗ means that build failed, and quick
-   Linux-only runs have no downloads. Pick another one.)
+3. In the list, click the most recent run named **Build** that has a **green tick ✅**.
+   (A red ✗ means that build failed. Pick an older green one.)
 4. Scroll down to the **Artifacts** section at the bottom of the page.
 5. Click the one for your computer:
 
@@ -35,15 +33,6 @@ The downloads are called **artifacts**.
 
 > **Can't see the Artifacts?** You must be signed in to GitHub and have access to the repository.
 > Artifacts are deleted after 90 days, so pick a recent run.
-
-#### Need a fresh build?
-
-1. **Actions** tab → click **Build** in the left-hand list.
-2. Click the **Run workflow** button on the right, choose the branch, click **Run workflow**.
-3. Wait (about 40–60 minutes), then open that run and download from **Artifacts**.
-
-Please don't start these for every small change: Windows and Mac builds use a lot of
-the organization's GitHub Actions minutes.
 
 ### Step 2: Install on Windows
 

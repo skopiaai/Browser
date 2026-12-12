@@ -42,9 +42,8 @@ Other privacy-friendly defaults:
 
 ## Download and install
 
-Windows and macOS versions are built on GitHub whenever code lands on `main` (or by hand with
-**Run workflow**): open the **Actions** tab → latest green **Build** run with Windows and macOS
-jobs → **Artifacts**. Step-by-step instructions for each kind of computer
+Every push to GitHub builds Windows and macOS versions automatically: open the **Actions** tab →
+latest green **Build** run → **Artifacts**. Step-by-step instructions for each kind of computer
 (including what to do about security warnings) are in **[docs/INSTALL.md](docs/INSTALL.md)**.
 
 ## Build it yourself
