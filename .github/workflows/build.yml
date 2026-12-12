@@ -7,8 +7,11 @@
 name: Build
 
 on:
+  # Documentation-only changes don't need a (long) rebuild.
   push:
+    paths-ignore: ["**.md", "docs/**"]
   pull_request:
+    paths-ignore: ["**.md", "docs/**"]
   workflow_dispatch:
 
 env:

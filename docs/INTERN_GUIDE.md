@@ -1,7 +1,7 @@
 # Intern guide
 
 Welcome! This guide explains how the browser works and suggests tasks to start with.
-Read the [README](../README.md) first to get it building.
+Read the [README](../README.md) first, and set up your computer with [INSTALL.md](INSTALL.md).
 
 ## The big picture
 
@@ -61,10 +61,15 @@ is a great reference when you're stuck: <https://github.com/servo/servo/tree/mai
 
 ## Workflow
 
-1. Make a branch: `git checkout -b my-feature`
+Every change goes through a branch and a pull request. The full step-by-step guide,
+including how to open a PR and handle review, is in **[CONTRIBUTING.md](../CONTRIBUTING.md)**.
+The short version:
+
+1. `git switch main && git pull`, then `git switch -c your-name/my-feature`
 2. Change code, then `cargo run` to try it.
-3. Run `cargo test` and `cargo fmt` before committing.
-4. Push and open a pull request. GitHub Actions builds Windows + macOS versions for you to test.
+3. `cargo fmt`, `cargo test` and `cargo clippy -- -D warnings` before committing.
+4. Commit, `git push -u origin your-name/my-feature`, and open a pull request on GitHub.
+   GitHub Actions builds Windows + macOS versions for you to test.
 
 Debugging tips:
 

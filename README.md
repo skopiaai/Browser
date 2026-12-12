@@ -7,6 +7,15 @@ searches, and a clean start page. It's a starting point that's easy to read and 
 
 ![The start page](docs/screenshots/start-page.png)
 
+## 👋 Start here
+
+| I want to... | Read |
+|---|---|
+| **Install and use** the browser on Windows or Mac | [docs/INSTALL.md → Part 1](docs/INSTALL.md#part-1-just-use-it-download-a-ready-made-build) |
+| **Set up my computer** to work on the code | [docs/INSTALL.md → Part 2](docs/INSTALL.md#part-2-work-on-it-set-up-your-computer-for-development) |
+| **Understand how the code works** and find a task | [docs/INTERN_GUIDE.md](docs/INTERN_GUIDE.md) |
+| **Make a change and open a pull request** | [CONTRIBUTING.md](CONTRIBUTING.md) |
+
 ## Why not Chromium?
 
 Almost every browser today (Chrome, Edge, Brave, Opera, Arc, Electron apps...) runs on
@@ -31,60 +40,24 @@ Other privacy-friendly defaults:
 > work, but some complex web apps may not render perfectly yet. Each Servo release improves
 > this, and upgrading is a one-line change in `Cargo.toml`.
 
-## Download
+## Download and install
 
-Every push to GitHub builds the browser automatically. To get a build:
-
-1. Open the repository on GitHub and click the **Actions** tab.
-2. Click the latest green **Build** run.
-3. Scroll to **Artifacts** and download `skopia-browser-windows-x64` or `skopia-browser-macos-arm64`.
-
-* **Windows:** unzip, then double-click `skopia-browser.exe`. Keep the two `.dll` files next to it.
-  If SmartScreen warns you, click *More info → Run anyway*. The app isn't code-signed yet.
-* **macOS:** unzip `skopia-browser-macos.zip`, then **right-click** `Skopia Browser.app` → **Open**
-  (needed the first time because the app isn't notarized yet).
+Every push to GitHub builds Windows and macOS versions automatically: open the **Actions** tab →
+latest green **Build** run → **Artifacts**. Step-by-step instructions for each kind of computer
+(including what to do about security warnings) are in **[docs/INSTALL.md](docs/INSTALL.md)**.
 
 ## Build it yourself
 
-You need [Git](https://git-scm.com) 2.29 or newer (this repository uses SHA-256 object IDs), [Rust](https://rustup.rs) plus a few platform tools. The first build takes
-20–60 minutes because Servo is large; after that, rebuilding your changes takes seconds.
-
-### Windows
-
-1. Install [Rust](https://rustup.rs). When asked, let it install the **Visual Studio C++ Build Tools**.
-2. Install LLVM, CMake and Ninja (in PowerShell):
-   ```powershell
-   winget install LLVM.LLVM Kitware.CMake Ninja-build.Ninja
-   ```
-3. Tell the build where LLVM is, then build and run (in PowerShell, from the repo folder):
-   ```powershell
-   $env:LIBCLANG_PATH = "C:\Program Files\LLVM\bin"
-   cargo build
-   ./scripts/package-windows.ps1 -TargetDir target\debug
-   cargo run
-   ```
-   `package-windows.ps1` copies two graphics DLLs (ANGLE) next to the `.exe`. You only need to run it
-   again after `cargo clean` or after switching between debug and `--release` builds.
-
-   > Tip: if you hit "path too long" errors, clone the repo to a short path like `C:\src\browser`.
-
-### macOS
-
-1. Install the Xcode command-line tools: `xcode-select --install`
-2. Install [Rust](https://rustup.rs) and [Homebrew](https://brew.sh), then: `brew install cmake pkg-config`
-3. Build and run:
-   ```bash
-   cargo run
-   ```
-
-### Linux (Ubuntu/Debian)
+You need Git (2.29 or newer), Rust, and a few platform tools. Full one-time setup for
+Windows, macOS and Linux is in **[docs/INSTALL.md → Part 2](docs/INSTALL.md#part-2-work-on-it-set-up-your-computer-for-development)**.
+After that, it's just:
 
 ```bash
-sudo apt install build-essential clang cmake libfontconfig-dev libfreetype6-dev libgl1-mesa-dri \
-  libegl1-mesa-dev libgles2-mesa-dev libharfbuzz-dev libudev-dev libunwind-dev libx11-dev \
-  libxkbcommon-dev libxkbcommon-x11-0 xorg-dev
 cargo run
 ```
+
+The first build takes 20–60 minutes because Servo is large; after that, rebuilding takes seconds.
+(On Windows, also run `./scripts/package-windows.ps1 -TargetDir target\debug` once after the first build.)
 
 ### Useful commands
 
