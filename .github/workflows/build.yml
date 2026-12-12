@@ -15,9 +15,12 @@ on:
   workflow_dispatch:
 
 # A newer push to the same branch cancels the older, now-outdated build.
+# One build per branch at a time. On pull requests a new push cancels the old
+# build; on other branches the running build finishes first (so its downloads
+# are still produced) and only the newest waiting build runs after it.
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CARGO_TERM_COLOR: always
