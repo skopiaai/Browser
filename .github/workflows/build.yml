@@ -1,7 +1,13 @@
-# Builds the browser for Windows, macOS and Linux on every push and pull request,
-# runs the unit tests, and uploads ready-to-run downloads ("artifacts").
+# Two kinds of build, to save GitHub Actions minutes (on a private repository,
+# Windows minutes count double and macOS minutes count ten times):
 #
-# Find the downloads on GitHub: Actions tab → pick a run → "Artifacts" at the bottom.
+#  * Every push and pull request: the Linux job only. It checks formatting, runs the
+#    unit tests and the linter, so mistakes are caught quickly and cheaply.
+#  * Windows and macOS downloads ("artifacts"): only when code lands on `main`, or
+#    when someone starts one by hand: Actions tab → Build → "Run workflow" → pick
+#    the branch → "Run workflow". The downloads appear under "Artifacts" at the
+#    bottom of that run's page.
+#
 # The first build takes a while (Servo is a big project); later builds are cached.
 
 name: Build
@@ -14,7 +20,6 @@ on:
     paths-ignore: ["**.md", "docs/**"]
   workflow_dispatch:
 
-# A newer push to the same branch cancels the older, now-outdated build.
 # One build per branch at a time. On pull requests a new push cancels the old
 # build; on other branches the running build finishes first (so its downloads
 # are still produced) and only the newest waiting build runs after it.
@@ -33,6 +38,7 @@ jobs:
     # Pinned to Visual Studio 2022: the C++ library in newer Visual Studio versions
     # requires a newer Clang than the LLVM 20 that Servo is tested with.
     runs-on: windows-2022
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     timeout-minutes: 240
     env:
       # A short target path avoids Windows' 260-character path limit, and the D: drive has more space.
@@ -80,6 +86,7 @@ jobs:
   macos:
     name: macOS (Apple Silicon)
     runs-on: macos-latest
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     timeout-minutes: 240
     steps:
       # This repository uses SHA-256 Git object IDs, which `actions/checkout` doesn't

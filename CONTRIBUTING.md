@@ -100,15 +100,17 @@ After the first push, plain `git push` is enough.
 
 ## 8. Wait for the checks
 
-At the bottom of your PR, GitHub builds the browser for Windows, macOS and Linux
-(**Checks**). This takes a while: up to an hour the first time.
+At the bottom of your PR, GitHub builds the browser on Linux, checks the formatting and
+runs the tests and the linter (**Checks**). This takes a while: up to an hour the first time.
 
 * ✅ **All green**: great!
 * ❌ **Red**: click **Details** next to the failing check, scroll to the first red error,
   fix it on your computer, then commit and `git push` again. The checks re-run automatically.
 
-**Bonus:** once the checks pass, you can download your version of the browser from the
-**Checks** tab → **Build** → **Artifacts**. Ask a teammate on the other operating system to try it!
+**Want a Windows or Mac download of your branch?** PR checks don't build those (they use a
+lot of Actions minutes). If your change needs testing on the other operating system, ask
+your mentor, or start one yourself: **Actions** tab → **Build** → **Run workflow** → pick
+your branch. See [Need a fresh build?](docs/INSTALL.md#need-a-fresh-build).
 
 ## 9. Respond to review
 
@@ -191,7 +193,7 @@ Reviewing is one of the best ways to learn the codebase. When someone asks you t
 
 1. Read the description first: what is it trying to do?
 2. Click **Files changed**. Click a line number to leave a comment.
-3. Try it: download the artifact from the PR's checks, or check out the branch:
+3. Try it: check out the branch (or start a Windows/Mac build of it, see section 8):
    `git fetch && git switch their-branch && cargo run`.
 4. Be kind and specific: "Could we rename `x` to `tab_count` so it's clearer?" beats "bad name".
 5. Click **Review changes** → **Approve**, or **Request changes** with what's needed.
