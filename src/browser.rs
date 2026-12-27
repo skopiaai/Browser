@@ -74,6 +74,7 @@ pub struct Browser {
 
 impl Browser {
     pub fn new(
+        //Its job is to initialise all the components we just saw.
         event_loop: &ActiveEventLoop,
         waker: Box<dyn EventLoopWaker>,
         start_url: Url,
@@ -242,7 +243,8 @@ impl Browser {
                 }
                 EngineEvent::HideControl(control_id) => self.dialogs.hide_control(control_id),
                 EngineEvent::Permission(webview, request) => {
-                    self.dialogs.show_permission(webview.id(), request)
+                    self.dialogs
+                        .show_permission(webview.id(), webview.url(), request)
                 }
                 EngineEvent::CursorChanged(webview, cursor) => {
                     if self.mouse_over_page && self.tabs.active() == Some(&webview) {

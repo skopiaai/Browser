@@ -17,6 +17,7 @@ use servo::{
     EmbedderControl, EmbedderControlId, PermissionRequest, SelectElement,
     SelectElementOptionOrOptgroup, SimpleDialog, WebViewId,
 };
+use url::Url;
 
 enum DialogKind {
     Simple {
@@ -25,11 +26,12 @@ enum DialogKind {
     },
     /// `armed` becomes true once all mouse buttons are up, so that the click which
     /// opened the dropdown can't immediately close it again.
-    Select {
-        select: SelectElement,
-        armed: bool,
+    Select { select: SelectElement, armed: bool },
+    Permission {
+        request: PermissionRequest,
+        /// Origin of the tab's page when the request arrived. `None` if it has no web origin.
+        origin: Option<String>,
     },
-    Permission(PermissionRequest),
 }
 
 pub struct Dialog {
@@ -74,11 +76,17 @@ impl Dialogs {
         true
     }
 
-    pub fn show_permission(&mut self, webview_id: WebViewId, request: PermissionRequest) {
+    pub fn show_permission(
+        &mut self,
+        webview_id: WebViewId,
+        page_url: Option<Url>,
+        request: PermissionRequest,
+    ) {
+        let origin = page_url.as_ref().and_then(web_origin);
         self.open.push(Dialog {
             webview_id,
             control_id: None,
-            kind: DialogKind::Permission(request),
+            kind: DialogKind::Permission { request, origin },
         });
     }
 
@@ -113,7 +121,9 @@ impl Dialogs {
                 prompt_text,
             } => simple_dialog_ui(ui, dialog, prompt_text),
             DialogKind::Select { select, armed } => select_ui(ui, select, armed, page_rect),
-            DialogKind::Permission(request) => permission_ui(ui, request),
+            DialogKind::Permission { request, origin } => {
+                permission_ui(ui, request, origin.as_deref())
+            }
         };
         match outcome {
             Outcome::Open => {}
@@ -148,8 +158,8 @@ fn finish(dialog: Dialog, confirmed: bool) {
             SimpleDialog::Prompt(prompt) => prompt.dismiss(),
         },
         DialogKind::Select { select, .. } => select.submit(),
-        DialogKind::Permission(request) if confirmed => request.allow(),
-        DialogKind::Permission(request) => request.deny(),
+        DialogKind::Permission { request, .. } if confirmed => request.allow(),
+        DialogKind::Permission { request, .. } => request.deny(),
     }
 }
 
@@ -272,12 +282,23 @@ fn select_ui(
     outcome
 }
 
-fn permission_ui(ui: &mut egui::Ui, request: &PermissionRequest) -> Outcome {
+/// The origin (scheme, host and non-default port) of a web page. Returns `None` for
+/// anything else (`file:`, `data:`, `about:`, `browser:`...), so none is made up.
+fn web_origin(url: &Url) -> Option<String> {
+    if matches!(url.scheme(), "http" | "https") {
+        Some(url.origin().ascii_serialization())
+    } else {
+        None
+    }
+}
+
+fn permission_ui(ui: &mut egui::Ui, request: &PermissionRequest, origin: Option<&str>) -> Outcome {
     let mut outcome = Outcome::Open;
     Modal::new(Id::new("permission_dialog")).show(ui.ctx(), |ui| {
         ui.set_max_width(420.0);
         ui.heading("Permission request");
         ui.add_space(6.0);
+        ui.label(format!("Website: {}", origin.unwrap_or("unknown")));
         ui.label(format!("This page wants to use: {:?}", request.feature()));
         ui.add_space(10.0);
         ui.horizontal(|ui| {
@@ -290,4 +311,43 @@ fn permission_ui(ui: &mut egui::Ui, request: &PermissionRequest) -> Outcome {
         });
     });
     outcome
+}
+
+#[cfg(test)]
+mod tests {
+    use super::web_origin;
+    use url::Url;
+
+    fn origin(url: &str) -> Option<String> {
+        web_origin(&Url::parse(url).expect("test URL should parse"))
+    }
+
+    #[test]
+    fn web_pages_show_only_their_origin() {
+        assert_eq!(
+            origin("https://user:secret@example.com:443/a/b?q=1#top").as_deref(),
+            Some("https://example.com")
+        );
+        assert_eq!(
+            origin("http://localhost:8000/test.html").as_deref(),
+            Some("http://localhost:8000")
+        );
+        assert_eq!(
+            origin("https://b\u{fc}cher.example/").as_deref(),
+            Some("https://xn--bcher-kva.example")
+        );
+    }
+
+    #[test]
+    fn other_schemes_have_no_origin() {
+        for url in [
+            "about:blank",
+            "browser:newtab",
+            "data:text/html,hello",
+            "file:///tmp/page.html",
+            "blob:https://example.com/1234",
+        ] {
+            assert_eq!(origin(url), None, "{url}");
+        }
+    }
 }
