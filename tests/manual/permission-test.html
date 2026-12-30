@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head><title>Permission Test</title></head>
+<body>
+<h2>Skopia Permission Test</h2>
+<button onclick="Notification.requestPermission().then(p => document.getElementById('result').innerText = 'Permission: ' + p)">Request Notification Permission</button>
+<button onclick="setTimeout(() => Notification.requestPermission().then(
+    p => document.getElementById('result').innerText = 'Permission: ' + p), 5000)">
+Request in 5 seconds
+</button>
+<button onclick="setTimeout(() => location.href = 'http://127.0.0.1:8000/permission-test.html', 5000);
+    Notification.requestPermission()">
+Request, then navigate
+</button>
+
+<button onclick="
+  try {
+    const n = new Notification('Skopia Test', {
+      body: 'Desktop notifications are working!'
+    });
+    document.getElementById('result').innerText = 'Notification created successfully';
+    n.onerror = () => document.getElementById('result').innerText = 'Notification error';
+  } catch (e) {
+    document.getElementById('result').innerText = 'Error: ' + e.message;
+  }
+">
+  Send Test Notification
+</button>
+<button onclick="new Notification('Icon test', {body: 'has icon', icon: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='})">Send Icon Notification</button>
+<p id="result">Waiting...</p>
+</body>
+</html>
