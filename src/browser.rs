@@ -23,8 +23,8 @@ use servo::{
     Cursor, DeviceIndependentPixel, DevicePixel, DevicePoint, EventLoopWaker, InputEvent, Key,
     KeyboardEvent, LoadStatus, Modifiers, MouseButton as ServoMouseButton, MouseButtonAction,
     MouseButtonEvent, MouseLeftViewportEvent, MouseMoveEvent, NamedKey, OffscreenRenderingContext,
-    RenderingContext, Servo, ServoBuilder, Theme, WebView, WebViewBuilder, WheelDelta, WheelEvent,
-    WheelMode, WindowRenderingContext,
+    Preferences, RenderingContext, Servo, ServoBuilder, Theme, WebView, WebViewBuilder, WheelDelta,
+    WheelEvent, WheelMode, WindowRenderingContext,
 };
 use url::Url;
 use winit::dpi::{LogicalSize, PhysicalPosition};
@@ -115,12 +115,17 @@ impl Browser {
         if let Err(error) = protocols.register(config::INTERNAL_SCHEME, InternalPages) {
             warn!("Could not register built-in pages: {error:?}");
         }
+        let preferences = Preferences {
+            dom_notification_enabled: true,
+            ..Default::default()
+        };
+
         let servo = ServoBuilder::default()
+            .preferences(preferences)
             .protocol_registry(protocols)
             .event_loop_waker(waker)
             .build();
         servo.setup_logging();
-
         let delegate = Rc::new(EngineDelegate::new(
             page_context.clone(),
             hidpi_scale(&window),
