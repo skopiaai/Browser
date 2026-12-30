@@ -15,16 +15,16 @@
 //! * things that need handling are queued as [`EngineEvent`]s, which
 //!   `Browser::handle_engine_events` (in `browser.rs`) processes afterwards.
 
-use std::cell::{Cell, RefCell};
-use std::rc::Rc;
-
 use euclid::Scale;
 use log::{error, info, warn};
+use servo::Notification;
 use servo::{
     ConsoleLogLevel, CreateNewWebViewRequest, Cursor, DeviceIndependentPixel, DevicePixel,
     EmbedderControl, EmbedderControlId, LoadStatus, OffscreenRenderingContext, PermissionRequest,
     WebView, WebViewDelegate,
 };
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
 use url::Url;
 
 /// Something the page asked for that the browser needs to act on.
@@ -86,6 +86,21 @@ impl EngineDelegate {
 impl WebViewDelegate for EngineDelegate {
     // ----- Things that only change what the toolbar shows: just redraw. -----
 
+    fn show_notification(&self, webview: WebView, notification: Notification) {
+        let site = webview
+            .url()
+            .map(|url| url.origin().ascii_serialization())
+            .unwrap_or_else(|| "unknown website".to_string());
+
+        let result = notify_rust::Notification::new()
+            .summary(&notification.title)
+            .body(&format!("{}\n{}", notification.body, site))
+            .show();
+
+        if let Err(error) = result {
+            println!("Could not show notification: {error}");
+        }
+    }
     fn notify_new_frame_ready(&self, _webview: WebView) {
         self.redraw();
     }

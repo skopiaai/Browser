@@ -28,6 +28,7 @@ log = "0.4"
 rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs"] }
 url = "2.5"
 http = "1"
+notify-rust = "4.17.0"
 
 [target.'cfg(target_os = "windows")'.dependencies]
 # On Windows, Servo renders through ANGLE (OpenGL ES on top of Direct3D) instead of WGL.
